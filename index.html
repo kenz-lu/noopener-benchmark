@@ -1,0 +1,37 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>window.open vs noopener</title>
+
+<button id="plain">window.open</button>
+<button id="noopener">window.open (noopener)</button>
+<button id="bench">bench x20</button>
+<pre id="out"></pre>
+
+<script>
+const out = document.getElementById('out');
+const log = (...a) => (out.textContent += a.join(' ') + '\n');
+
+function timeOpen(noopener) {
+  const label = noopener ? 'noopener' : 'plain   ';
+  const t0 = performance.now();
+  const w = window.open('/target.html', '_blank', noopener ? 'noopener' : '');
+  const dt = performance.now() - t0;
+  if (w) w.close(); // noopener returns null, so nothing to close
+  requestAnimationFrame(() => {
+    const frame = performance.now() - t0;
+    log(label, 'open', dt.toFixed(3), 'ms  next frame', frame.toFixed(3), 'ms');
+  });
+  return dt;
+}
+
+document.getElementById('plain').onclick = () => timeOpen(false);
+
+document.getElementById('noopener').onclick = () => timeOpen(true);
+
+document.getElementById('bench').onclick = () => {
+  const runs = n => Array.from({length: 20}, () => timeOpen(n));
+  const avg = a => (a.reduce((s, x) => s + x, 0) / a.length).toFixed(3);
+  log('avg plain   ', avg(runs(false)), 'ms');
+  log('avg noopener', avg(runs(true)), 'ms');
+};
+</script>

@@ -1,0 +1,10 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>target</title>
+<h1>opened tab</h1>
+<p id="opener"></p>
+<script>
+// shows whether the opener link was severed (noopener) or not
+document.getElementById('opener').textContent =
+  'window.opener = ' + (window.opener ? 'present' : 'null (noopener)');
+</script>
