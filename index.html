@@ -2,36 +2,60 @@
 <meta charset="utf-8">
 <title>window.open vs noopener</title>
 
-<button id="plain">window.open</button>
+<button id="plain">window.open (w/ opener)</button>
 <button id="noopener">window.open (noopener)</button>
-<button id="bench">bench x20</button>
+<button id="stats">stats</button>
+<button id="reset">reset</button>
 <pre id="out"></pre>
 
 <script>
 const out = document.getElementById('out');
 const log = (...a) => (out.textContent += a.join(' ') + '\n');
 
-function timeOpen(noopener) {
-  const label = noopener ? 'noopener' : 'plain   ';
+const samples = { plain: [], noopener: [], default: [] };
+
+const pad = label => label.padEnd(8);
+
+// Measures the synchronous cost of one real open. One open per click keeps us
+// inside a fresh user gesture, so the popup blocker lets it through and the
+// number reflects an actual tab being created. `open` returns the new window
+// (or null), and we pass it to measure to close.
+const measure = (label, open) => {
   const t0 = performance.now();
-  const w = window.open('target.html', '_blank', noopener ? 'noopener' : '');
+  const w = open();
   const dt = performance.now() - t0;
-  if (w) w.close(); // noopener returns null, so nothing to close
+
+  samples[label].push(dt);
   requestAnimationFrame(() => {
     const frame = performance.now() - t0;
-    log(label, 'open', dt.toFixed(3), 'ms  next frame', frame.toFixed(3), 'ms');
+    log(pad(label), 'open', dt.toFixed(3), 'ms  next frame', frame.toFixed(3), 'ms');
   });
-  return dt;
-}
+};
 
-document.getElementById('plain').onclick = () => timeOpen(false);
+const stats = a => {
+  if (!a.length) return 'no samples';
+  const sorted = [...a].sort((x, y) => x - y);
+  const avg = a.reduce((s, x) => s + x, 0) / a.length;
+  const mid = sorted.length / 2;
+  const median = sorted.length % 2
+    ? sorted[Math.floor(mid)]
+    : (sorted[mid - 1] + sorted[mid]) / 2;
+  return `n=${a.length}  avg ${avg.toFixed(3)}  min ${sorted[0].toFixed(3)}  ` +
+         `median ${median.toFixed(3)}  max ${sorted[sorted.length - 1].toFixed(3)} ms`;
+};
 
-document.getElementById('noopener').onclick = () => timeOpen(true);
+document.getElementById('plain').onclick = () =>
+  measure('plain', () => window.open('target.html', '_blank', ''));
+document.getElementById('noopener').onclick = () =>
+  measure('noopener', () => window.open('target.html', '_blank', 'noopener'));
 
-document.getElementById('bench').onclick = () => {
-  const runs = n => Array.from({length: 20}, () => timeOpen(n));
-  const avg = a => (a.reduce((s, x) => s + x, 0) / a.length).toFixed(3);
-  log('avg plain   ', avg(runs(false)), 'ms');
-  log('avg noopener', avg(runs(true)), 'ms');
+document.getElementById('stats').onclick = () => {
+  log('--- stats ---');
+  for (const label in samples) log(pad(label), stats(samples[label]));
+};
+
+document.getElementById('reset').onclick = () => {
+  for (const label in samples) samples[label].length = 0;
+  out.textContent = '';
 };
 </script>

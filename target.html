@@ -7,4 +7,8 @@
 // shows whether the opener link was severed (noopener) or not
 document.getElementById('opener').textContent =
   'window.opener = ' + (window.opener ? 'present' : 'null (noopener)');
+
+window.requestAnimationFrame(() => {
+  window.close();
+})
 </script>
