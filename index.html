@@ -14,7 +14,7 @@ const log = (...a) => (out.textContent += a.join(' ') + '\n');
 function timeOpen(noopener) {
   const label = noopener ? 'noopener' : 'plain   ';
   const t0 = performance.now();
-  const w = window.open('/target.html', '_blank', noopener ? 'noopener' : '');
+  const w = window.open('target.html', '_blank', noopener ? 'noopener' : '');
   const dt = performance.now() - t0;
   if (w) w.close(); // noopener returns null, so nothing to close
   requestAnimationFrame(() => {
