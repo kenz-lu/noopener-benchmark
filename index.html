@@ -26,10 +26,7 @@ const measure = (label, open) => {
   const dt = performance.now() - t0;
 
   samples[label].push(dt);
-  requestAnimationFrame(() => {
-    const frame = performance.now() - t0;
-    log(pad(label), 'open', dt.toFixed(3), 'ms  next frame', frame.toFixed(3), 'ms');
-  });
+  log(pad(label), 'open', dt.toFixed(3), 'ms');
 };
 
 const stats = a => {
